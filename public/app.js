@@ -1,4 +1,4 @@
-const API = "http://localhost:3000/api/multimedia";
+const API = "https://galeria-multimedia-6kbv.onrender.com/api/multimedia";
 
 const formulario = document.getElementById("formulario");
 const galeria = document.getElementById("galeria");
