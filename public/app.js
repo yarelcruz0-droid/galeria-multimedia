@@ -1,4 +1,5 @@
 const API = "https://galeria-multimedia-6kbv.onrender.com/api/multimedia";
+const URL_UPLOADS = "https://galeria-multimedia-6kbv.onrender.com/uploads/";
 
 const formulario = document.getElementById("formulario");
 const galeria = document.getElementById("galeria");
@@ -14,129 +15,112 @@ const btnCancelar = document.getElementById("btnCancelar");
 
 let elementos = [];
 
-async function cargar(){
+async function cargar() {
+  const res = await fetch(API);
+  const datos = await res.json();
 
-const res = await fetch(API);
-const datos = await res.json();
+  elementos = datos;
+  galeria.innerHTML = "";
 
-elementos = datos;
-galeria.innerHTML = "";
+  datos.forEach(item => {
+    galeria.innerHTML += `
+      <div class="card">
 
-datos.forEach(item=>{
+        <h2>${item.titulo}</h2>
+        <p>${item.descripcion}</p>
 
-galeria.innerHTML += `
-<div class="card">
+        <img src="${URL_UPLOADS}${item.imagenUrl}" alt="${item.titulo}">
 
-<h2>${item.titulo}</h2>
-<p>${item.descripcion}</p>
+        <audio controls>
+          <source src="${URL_UPLOADS}${item.audioUrl}">
+        </audio>
 
-<img src="http://localhost:3000/uploads/${item.imagenUrl}">
+        <button onclick="editar('${item._id}')">
+          Editar
+        </button>
 
-<audio controls>
-<source src="http://localhost:3000/uploads/${item.audioUrl}">
-</audio>
+        <button onclick="eliminar('${item._id}')">
+          Eliminar
+        </button>
 
-<button onclick="editar('${item._id}')">
-Editar
-</button>
-
-<button onclick="eliminar('${item._id}')">
-Eliminar
-</button>
-
-</div>
-`;
-
-});
+      </div>
+    `;
+  });
 }
 
-formulario.addEventListener("submit",async(e)=>{
+formulario.addEventListener("submit", async (e) => {
+  e.preventDefault();
 
-e.preventDefault();
+  const formData = new FormData();
 
-const formData = new FormData();
+  formData.append("titulo", titulo.value);
+  formData.append("descripcion", descripcion.value);
 
-formData.append("titulo",titulo.value);
-formData.append("descripcion",descripcion.value);
+  if (imagen.files[0]) {
+    formData.append("imagen", imagen.files[0]);
+  }
 
-if(imagen.files[0]){
-formData.append("imagen",imagen.files[0]);
-}
+  if (audio.files[0]) {
+    formData.append("audio", audio.files[0]);
+  }
 
-if(audio.files[0]){
-formData.append("audio",audio.files[0]);
-}
+  if (id.value === "") {
+    await fetch(API, {
+      method: "POST",
+      body: formData
+    });
 
-if(id.value === ""){
+    alert("Guardado correctamente");
+  } else {
+    await fetch(`${API}/${id.value}`, {
+      method: "PUT",
+      body: formData
+    });
 
-await fetch(API,{
-method:"POST",
-body:formData
-});
+    alert("Actualizado correctamente");
+  }
 
-alert("Guardado correctamente");
-
-}else{
-
-await fetch(`${API}/${id.value}`,{
-method:"PUT",
-body:formData
-});
-
-alert("Actualizado correctamente");
-
-}
-
-limpiar();
-cargar();
-
+  limpiar();
+  cargar();
 });
 
-function editar(idElemento){
+function editar(idElemento) {
+  const item = elementos.find(e => e._id === idElemento);
 
-const item = elementos.find(e=>e._id === idElemento);
+  id.value = item._id;
+  titulo.value = item.titulo;
+  descripcion.value = item.descripcion;
 
-id.value = item._id;
-titulo.value = item.titulo;
-descripcion.value = item.descripcion;
+  btnGuardar.textContent = "Actualizar";
+  btnCancelar.style.display = "block";
 
-btnGuardar.textContent = "Actualizar";
-btnCancelar.style.display = "block";
-
-window.scrollTo({
-top:0,
-behavior:"smooth"
-});
-
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
-async function eliminar(idElemento){
+async function eliminar(idElemento) {
+  const confirmar = confirm("¿Seguro que quieres eliminar este elemento?");
 
-const confirmar = confirm("¿Seguro que quieres eliminar este elemento?");
+  if (confirmar) {
+    await fetch(`${API}/${idElemento}`, {
+      method: "DELETE"
+    });
 
-if(confirmar){
-
-await fetch(`${API}/${idElemento}`,{
-method:"DELETE"
-});
-
-alert("Eliminado correctamente");
-cargar();
-
+    alert("Eliminado correctamente");
+    cargar();
+  }
 }
 
-}
+btnCancelar.addEventListener("click", limpiar);
 
-btnCancelar.addEventListener("click",limpiar);
+function limpiar() {
+  id.value = "";
+  formulario.reset();
 
-function limpiar(){
-
-id.value = "";
-formulario.reset();
-
-btnGuardar.textContent = "Guardar";
-btnCancelar.style.display = "none";
-
+  btnGuardar.textContent = "Guardar";
+  btnCancelar.style.display = "none";
 }
 
 cargar();
