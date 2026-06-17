@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galería Multimedia NoSQL</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>Galería Multimedia NoSQL</h1>
+    <p>CRUD con imágenes, audio y MongoDB Atlas</p>
+  </header>
+
+  <main class="contenedor">
+
+    <section class="formulario-card">
+      <h2 id="tituloFormulario">Subir Elemento Multimedia</h2>
+
+      <form id="formulario" enctype="multipart/form-data">
+
+        <input type="hidden" id="id">
+
+        <label>Título</label>
+        <input type="text" id="titulo" placeholder="Escribe el título" required>
+
+        <label>Descripción</label>
+        <textarea id="descripcion" placeholder="Escribe una descripción"></textarea>
+
+        <label>Imagen</label>
+        <input type="file" id="imagen" accept="image/*">
+
+        <label>Audio</label>
+        <input type="file" id="audio" accept="audio/*">
+
+        <button type="submit" id="btnGuardar">Guardar</button>
+        <button type="button" id="btnCancelar">Cancelar edición</button>
+
+      </form>
+    </section>
+
+    <section class="galeria-seccion">
+      <h2>Elementos Guardados</h2>
+      <div id="galeria" class="galeria"></div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
